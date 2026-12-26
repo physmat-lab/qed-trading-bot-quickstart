@@ -1,0 +1,26 @@
+{
+  "name": "@physmat-lab/qed-trading-bot-quickstart",
+  "version": "1.0.0",
+  "description": "Zero-dependency quickstart for QED BTC-anchored orderflow toxicity shield, 20-call active-wallet free trial, Pareto RFQ bidding, x402 Base USDC & $39/mo Pro Key",
+  "type": "module",
+  "main": "quickstart.mjs",
+  "scripts": {
+    "start": "node quickstart.mjs",
+    "verify": "node quickstart.mjs --verify-only"
+  },
+  "keywords": [
+    "algorithmic-trading",
+    "market-making",
+    "orderflow",
+    "adverse-selection",
+    "x402",
+    "mcp",
+    "crypto-trading-bot",
+    "base",
+    "quant"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
