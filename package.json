@@ -1,21 +1,27 @@
 {
   "name": "@physmat-lab/qed-trading-bot-quickstart",
-  "version": "1.0.0",
-  "description": "Zero-dependency quickstart for QED BTC-anchored orderflow toxicity shield, 20-call active-wallet free trial, Pareto RFQ bidding, x402 Base USDC & $39/mo Pro Key",
+  "version": "1.1.0",
+  "description": "Zero-dependency MIT black-box client SDK for QED Toxic-Flow Shield (CCXT, Hummingbot v2, Freqtrade, $0 preview, 20-call active-wallet trial, Base USDC x402 & $39/mo Pro Key)",
   "type": "module",
-  "main": "quickstart.mjs",
+  "main": "qed_toxic_shield_ccxt.mjs",
+  "exports": {
+    ".": "./qed_toxic_shield_ccxt.mjs",
+    "./quickstart": "./quickstart.mjs"
+  },
   "scripts": {
     "start": "node quickstart.mjs",
-    "verify": "node quickstart.mjs --verify-only"
+    "verify": "node quickstart.mjs --verify-only",
+    "test": "node qed_toxic_shield_ccxt.mjs --self-test"
   },
   "keywords": [
     "algorithmic-trading",
     "market-making",
+    "ccxt",
+    "hummingbot",
+    "freqtrade",
     "orderflow",
     "adverse-selection",
     "x402",
-    "mcp",
-    "crypto-trading-bot",
     "base",
     "quant"
   ],
