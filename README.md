@@ -1,89 +1,200 @@
-# QED Verified Orderflow Toxicity Shield & Pareto RFQ — Trading Bot Quickstart
+# QED Toxic-Flow Shield — Zero-Dependency Trading Bot Quickstart (CCXT, Hummingbot v2 & Freqtrade)
 
-> **Stop getting picked off by toxic orderflow.** Cryptographically pre-committed microstructure telemetry anchored to live Bitcoin & Ethereum mainnet blocks, built for market makers, arbitrage bots, and autonomous AI trading agents.
+> **Protect passive market-making quotes and directional entries from sudden informed-orderflow sweeps ("toxic flow").** Cryptographically pre-committed microstructure telemetry (`GREEN` / `AMBER` / `RED` + explicit maker action) anchored to live Bitcoin & Ethereum mainnet blocks.
 
-- **Interactive Dashboard & 1-Click Free Trial**: https://api.physmatlab.com/qed/
-- **Live Unforgeable Track Record (JSON)**: https://api.physmatlab.com/qed/v1/track-record
-- **x402 Bazaar Discovery Manifest**: https://api.physmatlab.com/.well-known/x402.json
-- **Open-Core Quant & Physics WASM32 Sandboxes**: https://physmatlab.com/tools.html
-
----
-
-## Why Market Makers & Trading Bots Use QED (Verify Before Paying $0.01)
-
-Every 5-second window is cryptographically blind-locked (`SHA256(prev | code_hash | ts | btc_eth_block | signal | nonce)`) **before** price movement occurs, and revealed **after** the window closes. Anyone can independently verify the live scorecard right now:
-
-```bash
-curl -s https://api.physmatlab.com/qed/v1/track-record
-```
-
-### Live BTC-Anchored Scorecard (Continuously Updated)
-- **BTC 5s Move Hit Rate**: ~**60–61%** across thousands of live BTC-anchored commit-reveal rounds (`+0.26 to +0.31 bps` raw / `+0.17 to +0.20 bps` net after $10k slippage)
-- **ETH 5s Move Hit Rate**: ~**59–61%** (`+0.28 to +0.31 bps` raw / `+0.04 bps` net after $10k slippage)
-- **Economic ROI for Passive Makers**: On **$1M/hour** of BTC/ETH maker volume, avoiding ~`0.28 bps` of adverse selection saves **~$670/day** — compared to **$39/month** for an unlimited zero-signing Pro API Key (or **$0.05/call** via x402 Base USDC).
-- **Live Real-Money Proof**: Public read-only zkLighter `0.00 bps` Post-Only dollar-neutral magnet account (`#787405`, `$44` hard kill-floor) is linked directly inside `/v1/track-record`.
+- **Live Terminal & Interactive Sandbox ($0 Preview):** https://physmatlab.com/agent.html
+- **x402 Machine Discovery Manifest:** https://api.physmatlab.com/.well-known/x402.json
+- **Independent Timechain & 1-Bit Tamper Verification (Free):** https://api.physmatlab.com/qed/v1/qed/verify
+- **Live Realized Scorecard (Free JSON):** https://api.physmatlab.com/qed/v1/track-record
+- **20 Free Real-Time Calls (Active EVM Wallet):** `GET https://api.physmatlab.com/qed/v1/trial/claim?wallet=0xYOUR_BASE_OR_ETH_ADDRESS`
 
 ---
 
-## 30-Second Zero-Dependency Quickstart (Node 18+)
+## 1. Honest Latency Assumptions & Operational Scope
+
+Before wiring any external telemetry into a live execution engine, align expectations with network physics:
+
+| Parameter | Realistic Measurement / Bound | Operational Implication |
+| :--- | :--- | :--- |
+| **HTTP Edge RTT** | ~80–250 ms (Cloudflare Edge to origin) | Designed for **5s, 30s, 3m, and 15m** quote management, spread widening, and directional entry gating — **NOT** sub-millisecond co-located HFT. |
+| **Polling Cadence** | 2–5 seconds (async background loop) | Never block the orderbook WebSocket event loop on synchronous HTTP calls. Cache the latest shield snapshot in memory and degrade to `WIDEN_SPREAD_2X` if stale (>15s). |
+| **Fail-Safe Behavior** | Conservative spread widening on error/timeout | Network blips or HTTP 402/5xx degrade to `WIDEN_SPREAD_2X` rather than uncapped aggressive quoting. |
+| **Zero-Hindsight Audit** | Bitcoin mainnet block height + SHA-256 commit-reveal | Every live daemon round is pre-committed prior to price realization (`GET /qed/v1/qed/verify` + `GET /qed/v1/track-record`). |
+
+---
+
+## 2. Transparent Access Tiers (Start at $0 — Zero Subscriptions Required)
+
+| Tier | Cost | Endpoint / Auth | Best For |
+| :--- | :--- | :--- | :--- |
+| **1. Public Shield Preview** | **$0** (no auth) | `GET https://api.physmatlab.com/qed/v1/shield/preview` (auto-falls back to `/qed/v1/sample/tomo`) | Zero-friction integration testing, schema validation & delayed preview |
+| **2. Active-Wallet Free Trial** | **$0** (20 real-time calls) | `GET https://api.physmatlab.com/qed/v1/trial/claim?wallet=0xYOUR_ADDR` → pass `-H "X-Trial-Token: <token>"` to `GET /qed/v1/shield/live` | Live real-time evaluation (`>= 3` Base txs, or `>= 5` ETH txs, or `>= 0.001` Base ETH; zero signing) |
+| **3. Autonomous Agent x402** | **$0.05 USDC / call** | `GET https://api.physmatlab.com/qed/v1/shield/live` with standard HTTP 402 `X-PAYMENT` header (Base mainnet USDC via PayAI EIP-3009 facilitator, `50000` units) | Event-driven bots & autonomous AI agents paying strictly per query |
+| **4. Unlimited 30-Day Pro Key** | **$39 / 30 days** (Base USDC) | Send `39 USDC` on Base (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to `0x7dF40EBE039ceE520ee17061c8d3DD4c80DC774a` → `GET /qed/v1/pro/activate?tx=0xTX_HASH` → pass `-H "X-Api-Key: pmk_..."` | Continuous 2–5s passive market-making with zero per-request signing latency |
+
+---
+
+## 3. 3-Line CCXT / Node.js Integration (Zero Dependencies, Node 18+)
+
+This repository ships [`qed_toxic_shield_ccxt.mjs`](./qed_toxic_shield_ccxt.mjs) with zero npm dependencies and deterministic offline unit tests:
 
 ```bash
 git clone https://github.com/physmat-lab/qed-trading-bot-quickstart.git
 cd qed-trading-bot-quickstart
 
-# 1. Verify live BTC-anchored hit rate & open Pareto RFQ intents (100% free)
-node quickstart.mjs --verify-only
+# Verify all 8 deterministic guard & onboarding checks offline (0 network calls)
+node qed_toxic_shield_ccxt.mjs --self-test
+```
 
-# 2. Claim 20 FREE real-time calls with any active EVM wallet (>=3 Base txs or >=0.001 Base ETH)
-node quickstart.mjs --wallet 0xYOUR_ACTIVE_EVM_ADDRESS
+Wire the black-box shield directly into your CCXT / exchange quote loop:
 
-# 3. High-frequency zero-signing mode ($39/mo unlimited Pro Key)
-node quickstart.mjs --api-key pmk_YOUR_PRO_KEY
+```js
+import { createQedShieldClient, evaluateMakerQuoteGuard } from "./qed_toxic_shield_ccxt.mjs";
+
+// Start with { mode: "preview" } ($0), or switch to { mode: "live", trialToken / apiKey / xPayment }
+const shield = createQedShieldClient({
+  mode: "live",
+  trialToken: process.env.QED_TRIAL_TOKEN, // or apiKey: process.env.QED_API_KEY
+});
+
+const signal = await shield.getSymbolShield("BTC");
+const guard = evaluateMakerQuoteGuard(signal, {
+  bidPx: 94995,
+  askPx: 95005,
+  baseSpreadBp: 1.5,
+});
+
+if (guard.cancel_bid) await exchange.cancelAllOrders("BTC/USDT:USDT", { side: "buy" });
+if (guard.cancel_ask) await exchange.cancelAllOrders("BTC/USDT:USDT", { side: "sell" });
+// Otherwise requote using guard.recommended_bid_px / guard.recommended_ask_px
+```
+
+Programmatic onboarding helpers are also included on the client:
+
+```js
+// Claim 20 free real-time calls with an active EVM wallet
+const trial = await shield.claimFreeTrial("0xYOUR_ACTIVE_WALLET");
+
+// Activate a $39/mo unlimited Pro key after sending 39 USDC on Base
+const pro = await shield.activateProKey("0xYOUR_BASE_39USDC_TX_HASH");
 ```
 
 ---
 
-## 3 Frictionless Access Tiers (Built for Bots & Desks)
+## 4. Hummingbot v2 Controller Integration (`MarketMakingControllerBase`)
 
-| Tier | Cost | Latency / Friction | How to Use |
-|---|---|---|---|
-| **1. Active-Wallet Free Trial** | **$0** (20 real-time calls) | Instant on-chain anti-Sybil check (no email/KYC) | `GET https://api.physmatlab.com/qed/v1/trial/claim?wallet=0xYOUR_ADDR` → pass `X-Trial-Token` or `?trial=` |
-| **2. Autonomous Agent x402** | **$0.05–$0.25 USDC** / call | Standard HTTP 402 EIP-3009 gasless Base USDC | `npx x402-fetch https://api.physmatlab.com/qed/v1/tomo/regime` |
-| **3. High-Frequency Pro Key** | **$39 / 30 days** (unlimited) | **`<5ms` RTT · Zero per-call signing latency** | Send `39 USDC` on Base (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to `0x7dF40EBE039ceE520ee17061c8d3DD4c80DC774a` → `GET /qed/v1/pro/activate?tx=0xTX_HASH` → pass `X-API-Key: pmk_...` |
-
----
-
-## Python 15-Line Example (Copy-Paste Ready)
+Refresh the shield snapshot asynchronously inside `update_processed_data()` so orderbook callbacks stay non-blocking, then adjust spreads or suppress the exposed quote side inside `get_price_and_amount()` / `create_actions_proposal()`:
 
 ```python
-import urllib.request, json
+import time
+import aiohttp
+from decimal import Decimal
 
-BASE = "https://api.physmatlab.com/qed"
+class QedShieldMixin:
+    QED_URL = "https://api.physmatlab.com/qed/v1/shield/live"
 
-# 1) Claim 20 free real-time calls with an active EVM wallet
-claim = json.loads(urllib.request.urlopen(f"{BASE}/v1/trial/claim?wallet=0xYOUR_ACTIVE_WALLET").read())
-tok = claim["trial_token"]
+    async def poll_qed_shield(self, api_key: str = "", trial_token: str = "") -> dict:
+        headers = {"Accept": "application/json"}
+        if api_key:
+            headers["X-Api-Key"] = api_key
+        elif trial_token:
+            headers["X-Trial-Token"] = trial_token
+        timeout = aiohttp.ClientTimeout(total=3.0)
+        try:
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(self.QED_URL, headers=headers) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        self._qed_cache = {"ts": time.time(), "data": data}
+                        return data
+        except Exception:
+            pass
+        # Conservative fail-safe if stale (>15s) or unreachable
+        return {"level": "AMBER", "recommended_maker_action": "WIDEN_SPREAD_2X", "fail_safe": True}
 
-# 2) Fetch live 4-class orderflow tomography & toxic-flow regime
-req = urllib.request.Request(f"{BASE}/v1/tomo/regime", headers={"X-Trial-Token": tok})
-regime = json.loads(urllib.request.urlopen(req).read())
-print("Live w_magnet & toxic shield:", regime)
+    def apply_qed_spread_guard(self, base_spread: Decimal, action: str) -> tuple[Decimal, bool, bool]:
+        if action == "CANCEL_BID_NOW":
+            return base_spread, False, True   # disable bids, keep asks
+        if action == "CANCEL_ASK_NOW":
+            return base_spread, True, False   # keep bids, disable asks
+        if action == "WIDEN_SPREAD_2X":
+            return base_spread * Decimal("2.0"), True, True
+        return base_spread, True, True
+```
+
+**Recommended Hummingbot v2 Defaults:**
+- `order_refresh_time: 10` to `30` seconds (aligned with 30s / 3m horizons).
+- `post_only: true` (Maker ALO orders to avoid taker fee drag).
+- Poll QED every 5 seconds on one shared coroutine across `BTC`, `ETH`, `SOL`, and `XRP`.
+
+---
+
+## 5. Freqtrade Integration (`confirm_trade_entry` Toxic-Flow Filter)
+
+Block directional entries from stepping directly into an opposing adverse-selection sweep:
+
+```python
+import time
+import requests
+
+class QedProtectedStrategy(IStrategy):
+    _qed_state = {"ts": 0.0, "symbols": {}}
+
+    def _get_qed_symbol(self, base_coin: str) -> dict:
+        now = time.time()
+        if now - self._qed_state["ts"] > 5.0:
+            try:
+                r = requests.get(
+                    "https://api.physmatlab.com/qed/v1/shield/preview",
+                    timeout=2.5,
+                )
+                if r.status_code == 200:
+                    payload = r.json()
+                    raw = payload.get("symbols") or payload.get("assets") or {}
+                    if isinstance(raw, list):
+                        raw = {str(x.get("symbol", "")).upper(): x for x in raw if isinstance(x, dict)}
+                    self._qed_state = {"ts": now, "symbols": raw}
+            except requests.RequestException:
+                pass
+        return self._qed_state["symbols"].get(
+            base_coin.upper(),
+            {"level": "GREEN", "recommended_maker_action": "NORMAL_QUOTE"},
+        )
+
+    def confirm_trade_entry(self, pair: str, order_type: str, amount: float, rate: float,
+                            time_in_force: str, current_time, entry_tag, side: str, **kwargs) -> bool:
+        base_coin = pair.split("/")[0].upper()
+        sig = self._get_qed_symbol(base_coin)
+        action = sig.get("recommended_maker_action", "NORMAL_QUOTE")
+        if side == "long" and action == "CANCEL_BID_NOW":
+            return False  # Block long entry during RED downward toxic sweep
+        if side == "short" and action == "CANCEL_ASK_NOW":
+            return False  # Block short entry during RED upward toxic sweep
+        return True
 ```
 
 ---
 
-## Endpoints Overview
+## 6. Public Black-Box Endpoints Overview
 
-| Route | Auth / Price | What It Returns |
-|---|---|---|
-| `GET /qed/v1/track-record` | Free | Live BTC/ETH block anchor, last ~2,000 blind-commit realized hit rate (BTC/ETH), live Lighter `#787405` proof |
-| `GET /qed/v1/qed/verify` | Free | Full SHA-256 hash chain, 5/5 1-bit tamper red-team gate, $10k/$100k/$1M L2 slippage table |
-| `GET /qed/v1/rfq/open` & `POST /qed/v1/rfq/bid` | Free | Open Pareto Magnet RFQ rebalancing intents for external solvers & arbitrageurs |
-| `GET /qed/v1/tomo/regime` | Trial / Pro Key / `$0.05` | Real-time 4-class bot tomography (`A_Arb`, `B_Copy`, `C_Toxic`, `D_Maker`) + toxic shield |
-| `GET /qed/v1/flow/magnet` | Trial / Pro Key / `$0.10` | Real-time volume-clock Pareto quote magnet & cross-venue slippage routing |
-| `GET /qed/v1/funding/safe` | Trial / Pro Key / `$0.05` | Quad-breaker cross-venue funding carry radar (basis-decouple traps filtered) |
-| `GET /qed/v1/sports/maker` | Trial / Pro Key / `$0.05` | Prediction-market sports maker spread edge radar |
-| `GET /qed/v1/security/deep` | Trial / Pro Key / `$0.25` | High-value ZK / VM / L1-L2 public security bounty radar |
+| Route | Auth / Cost | Purpose |
+| :--- | :--- | :--- |
+| `GET /qed/v1/shield/preview` | Free ($0) | Public status preview (`GREEN`/`AMBER`/`RED` + maker action across `BTC`/`ETH`/`SOL`/`XRP`) |
+| `GET /qed/v1/trial/claim?wallet=0x...` | Free ($0) | Issue `X-Trial-Token` for 20 real-time calls (active EVM wallet anti-Sybil check, zero signing) |
+| `GET /qed/v1/shield/live` | Trial / x402 `$0.05` / Pro Key | Real-time maker shield with `X-Trial-Token`, Base USDC `X-PAYMENT`, or `X-Api-Key` |
+| `GET /qed/v1/pro/activate?tx=0x...` | `$39` Base USDC / 30d | Verify Base USDC tx and activate an unlimited zero-signing `pmk_...` Pro API key |
+| `GET /qed/v1/qed/verify` | Free ($0) | Full SHA-256 commit-reveal hash chain, Bitcoin mainnet anchor, and 1-bit tamper red-team self-test |
+| `GET /qed/v1/track-record` | Free ($0) | Continuously updated realized commit-reveal scorecard (`BTC` / `ETH`) |
+
+---
+
+## 7. Independent Zero-Trust Verification
+
+Run anytime to confirm the live daemon's SHA-256 hash chain, Bitcoin mainnet block anchor, and 1-bit tamper red-team self-test:
+
+```bash
+curl -sS https://api.physmatlab.com/qed/v1/qed/verify | jq '{rounds, code_hash, dual_mainnet_anchor, tamper_redteam_1bit}'
+```
 
 ---
 
@@ -91,6 +202,8 @@ print("Live w_magnet & toxic shield:", regime)
 
 - **[exact-quant-wasm](https://github.com/physmat-lab/exact-quant-wasm)** (`7.2 KB`, 0 imports): 106-bit Double-Double variance & exact Black-Scholes Greeks / IV inversion
 - **[pixel-aces-wasm](https://github.com/physmat-lab/pixel-aces-wasm)** (`7.4 KB`, 0 imports): Filmic ACES + OKLab + WCAG 3.0 APCA + White-Furnace GGX
-- **[physdata-lint](https://github.com/physmat-lab/physdata-lint)** (`2.1 KB`, 0 imports): Physical AI 4-modality conservation auditor (Stokes, 8–14 μm Planck LWIR, Beer-Lambert)
+- **[physdata-lint](https://github.com/physmat-lab/physdata-lint)** (`2.1 KB`, 0 imports): Physical AI 4-modality conservation auditor (Visible RGB, 8–14 μm calibrated thermal LWIR, spectral absorption, polarization)
 
-Need custom low-latency execution, GPU kernel sprints (`$1,500`), or enterprise data feeds? Contact `licensing@physmatlab.com` or book a 30-min engineering call at https://physmatlab.com/enterprise.html.
+For custom execution telemetry, GPU roofline audits, or enterprise feeds, visit https://physmatlab.com/enterprise.html or contact `licensing@physmatlab.com`.
+
+*Disclaimer: QED provides real-time market microstructure telemetry and cryptographic commit-reveal logs for technical research and execution tooling. Nothing in this repository constitutes investment advice or a guarantee of trading performance.*
