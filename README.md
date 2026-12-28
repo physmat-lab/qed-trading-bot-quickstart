@@ -1,54 +1,43 @@
-# QED Toxic-Flow Maker Shield · Bot Quickstart (Hummingbot / Freqtrade / CCXT)
+<div align="center">
 
-Real-time **BTC / ETH / SOL / XRP** adversarial orderflow shield with **Bitcoin-anchored commit-reveal audit proof** (`SHA-256` pre-committed every round before price reveal).
+# QED Toxic-Flow Maker Shield · Bot Quickstart
 
-Built for market makers and quant bots that lose PnL to toxic sweeps and adverse selection.
+**Zero-Dependency Node.js Starter for BTC-Anchored Commit-Reveal Microstructure Signals & Base Mainnet x402 USDC**
 
-## 1. Zero-Wallet Free Trial (100 Live Calls · 1 Second · Zero Gas)
+[![Live QED Terminal](https://img.shields.io/badge/QED_Live-7,983+_BTC_Rounds-0E0E0E?style=for-the-badge&logo=bitcoin&logoColor=5EEAD4)](https://physmatlab.com/agent.html)
+[![x402 Base USDC](https://img.shields.io/badge/x402_v1-14_Paid_Routes-0E0E0E?style=for-the-badge&logo=coinbase&logoColor=E5C185)](https://api.physmatlab.com/.well-known/x402.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0E0E0E?style=for-the-badge&logoColor=FAFAFA)](./LICENSE)
 
-No Base wallet or crypto needed to test live data:
+</div>
+
+<p align="center">
+  <img src="https://physmatlab.com/assets/hero/hero_qed_shield.jpg" alt="PhysMat QED BTC-Anchored Commit-Reveal Microstructure Shield" width="100%" />
+</p>
+
+## Verify Cryptographic Track Record in 10 Seconds
+
+Every prediction is SHA-256 blind-committed prior to market resolution and revealed against public BTC mainnet timestamps—no hindsight editing possible.
 
 ```bash
-curl "https://api.physmatlab.com/qed/v1/trial/dev?email=you@domain.com&source=hummingbot"
+git clone https://github.com/physmat-lab/qed-trading-bot-quickstart
+cd qed-trading-bot-quickstart
+node quickstart.mjs --verify-only
 ```
 
-You immediately receive a `QED-DEV-...` key (100 real-time calls, 7-day TTL).
+## Access Modes (Free Preview → Active Wallet Trial → x402 / Pro Key)
 
-## 2. Drop Into Hummingbot (`hummingbot_qed_shield.py`)
+| Tier | Endpoint / Method | Notes |
+| :--- | :--- | :--- |
+| **Free Public Samples** | `GET https://api.physmatlab.com/qed/v1/sample/tomo` | 5 live feeds, zero auth |
+| **20 Free Real-Time Calls** | `GET https://api.physmatlab.com/qed/v1/trial/claim?wallet=0x...` | Active EVM wallets |
+| **Pay-Per-Call (x402)** | HTTP 402 `X-PAYMENT` Base Mainnet USDC (`$0.05/call`) | PayAI verified |
+| **Pro Unlimited Key** | `$39/mo` zero-signing Bearer key | Instant activation |
 
-```python
-from hummingbot_qed_shield import QedToxicFlowShield
+---
 
-shield = QedToxicFlowShield()  # reads QED_API_KEY env var
-allow_bid, allow_ask, bid_sp, ask_sp = shield.apply_to_spreads("BTC-USDT", 0.0008, 0.0008)
-```
+### Part of the PhysMat Lab Open-Core Ecosystem
 
-- **`RED` + `CANCEL_BID_NOW` / `CANCEL_ASK_NOW`** -> Pull endangered side immediately before sweep hits.
-- **`AMBER` + `WIDEN_SPREAD_2X`** -> Multiply quote spread dynamically by `spread_mult`.
-- **`GREEN` + `NORMAL_QUOTE`** -> Quote tight with normal inventory skew.
-
-## 3. Drop Into Freqtrade (`freqtrade_qed_shield.py`)
-
-```python
-from freqtrade_qed_shield import FreqtradeQedVeto
-
-veto = FreqtradeQedVeto()  # reads QED_API_KEY env var
-# Inside Strategy.confirm_trade_entry():
-if not veto.allow_entry(pair, side):
-    return False
-```
-
-## 4. Production Pricing (Zero Per-Call Signing Overhead)
-
-| Tier | Auth Header | Price | Best For |
-| :--- | :--- | :--- | :--- |
-| **Zero-Wallet Dev Trial** | `X-API-Key: QED-DEV-...` | **Free (100 calls / 7d)** | Local backtest & live paper integration |
-| **Pro Unlimited Key** | `X-API-Key: PML-PRO-...` or `pmk_...` | **`$39/mo`** (Credit Card/PayPal via [Creem](https://physmatlab.com/pricing.html#sec-pricing) or Base USDC) | **Hummingbot / Freqtrade / CEX-DEX Makers** (zero x402 signing latency) |
-| **x402 Agent Micro-Pay** | `X-PAYMENT` (Base USDC) | **`$0.05/call`** | Low-frequency autonomous AI agents (`/.well-known/x402.json`) |
-| **48h Done-For-You Integration** | Custom SLA | **`$1,500+`** | Prop desks & bespoke exchange connectors |
-
-## 5. Independent Bitcoin-Anchored Audit Proof
-
-- Live Audit Scorecard: `https://api.physmatlab.com/qed/v1/track-record`
-- Cryptographic Verification: `https://api.physmatlab.com/qed/v1/qed/verify`
-- Full Web Quickstart: `https://physmatlab.com/quickstart.html#sec-qed-bot`
+- **Interactive Web Sandbox**: [Open QED Live Scorecard & x402 Hub](https://physmatlab.com/agent.html)
+- **Zero-Login 17-Tool MCP**: `https://api.physmatlab.com/mcp` ([Setup Guide](https://physmatlab.com/mcp.html))
+- **Engineering Benchmarks & Journal**: [physmatlab.com/blog.html](https://physmatlab.com/blog.html)
+- **Support & Commercial Licensing**: `hello@physmatlab.com` · `licensing@physmatlab.com`
