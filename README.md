@@ -14,6 +14,15 @@
   <img src="https://physmatlab.com/assets/hero/hero_qed_shield.jpg" alt="PhysMat QED BTC-Anchored Commit-Reveal Microstructure Shield" width="100%" />
 </p>
 
+
+## Live Bitcoin-Anchored V24 Equity & Fault-Tolerance Curve
+
+[![PhysMat V24 Bitcoin-Anchored Live Equity Curve](https://api.physmatlab.com/og?theme=live_btc_curve)](https://physmatlab.com/live-curve.html)
+
+- **Live Interactive Verifier (Browser WebCrypto SHA-256)**: https://physmatlab.com/live-curve.html
+- **Machine-Readable Cryptographic Chain JSON**: https://api.physmatlab.com/v1/proof/live-curve
+- **Accounting**: Time-Weighted Rate of Return (TWRR, Base NAV = 100.00) — immune to capital deposits/withdrawals, zero positions disclosed.
+
 ## Verify Cryptographic Track Record in 10 Seconds
 
 Every prediction is SHA-256 blind-committed prior to market resolution and revealed against public BTC mainnet timestamps—no hindsight editing possible.
